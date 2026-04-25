@@ -98,6 +98,7 @@ src/
       MainLayout.tsx
 
     cube-input/
+      CubeNetEditor.tsx
       FaceEditor.tsx
       FaceSelector.tsx
       ColorPalette.tsx

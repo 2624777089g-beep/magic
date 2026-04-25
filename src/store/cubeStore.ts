@@ -19,6 +19,7 @@ type CubeAppState = {
   isAnimating: boolean;
   solveError: string | null;
   setStickerColor: (face: CubeFace, index: number, color: CubeColor) => void;
+  resetFace: (face: CubeFace) => void;
   setSelectedFace: (face: CubeFace) => void;
   setSelectedColor: (color: CubeColor) => void;
   setSolution: (moves: Move[], error?: string | null) => void;
@@ -47,6 +48,23 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
     set({
       cubeState: nextCubeState,
       cubelets: cubeStateToCubelets(nextCubeState),
+      solutionMoves: [],
+      currentStepIndex: 0,
+      activeMove: null,
+      activeMoveMode: null,
+      isAnimating: false,
+      solveError: null,
+    });
+  },
+
+  resetFace: (face) => {
+    const nextCubeState = cloneCubeState(get().cubeState);
+    nextCubeState[face] = [...solvedCubeState[face]];
+
+    set({
+      cubeState: nextCubeState,
+      cubelets: cubeStateToCubelets(nextCubeState),
+      selectedFace: face,
       solutionMoves: [],
       currentStepIndex: 0,
       activeMove: null,
