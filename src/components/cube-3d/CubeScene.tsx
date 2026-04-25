@@ -7,7 +7,7 @@ import { moveToRotation } from '../../domain/moveNotation';
 import { useCubeStore } from '../../store/cubeStore';
 import { CubeletMesh } from './Cubelet';
 
-const animationDurationMs = 520;
+const quarterTurnDurationMs = 720;
 
 export function CubeScene() {
   return (
@@ -38,6 +38,7 @@ function CubeModel() {
   const completeActiveMove = useCubeStore((state) => state.completeActiveMove);
   const animatedGroupRef = useRef<Group>(null);
   const progressRef = useRef(0);
+  const completedQuarterTurnsRef = useRef(0);
 
   const rotation = useMemo(() => (activeMove ? moveToRotation(activeMove) : null), [activeMove]);
 
@@ -53,6 +54,7 @@ function CubeModel() {
 
   useEffect(() => {
     progressRef.current = 0;
+    completedQuarterTurnsRef.current = 0;
     if (animatedGroupRef.current) {
       animatedGroupRef.current.rotation.set(0, 0, 0);
     }
@@ -63,13 +65,21 @@ function CubeModel() {
       return;
     }
 
-    progressRef.current = Math.min(1, progressRef.current + (delta * 1000) / animationDurationMs);
+    progressRef.current = Math.min(1, progressRef.current + (delta * 1000) / quarterTurnDurationMs);
     const eased = easeOutCubic(progressRef.current);
-    const angle = rotation.quarterTurns * (Math.PI / 2) * eased;
+    const singleQuarterTurn = rotation.quarterTurns / activeMove.turns;
+    const angle = (completedQuarterTurnsRef.current + eased) * singleQuarterTurn * (Math.PI / 2);
     animatedGroupRef.current.rotation[rotation.axis] = angle;
 
     if (progressRef.current >= 1) {
-      completeActiveMove();
+      completedQuarterTurnsRef.current += 1;
+
+      if (completedQuarterTurnsRef.current >= activeMove.turns) {
+        completeActiveMove();
+        return;
+      }
+
+      progressRef.current = 0;
     }
   });
 

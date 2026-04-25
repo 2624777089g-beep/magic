@@ -32,7 +32,7 @@ export const COLOR_LABELS: Record<CubeColor, string> = {
 export const COLOR_HEX: Record<CubeColor, string> = {
   white: '#f8fafc',
   yellow: '#facc15',
-  red: '#ef4444',
+  red: '#dc2626',
   orange: '#f97316',
   blue: '#2563eb',
   green: '#22c55e',

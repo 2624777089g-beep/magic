@@ -15,6 +15,7 @@ type CubeAppState = {
   solutionMoves: Move[];
   currentStepIndex: number;
   activeMove: Move | null;
+  activeMoveMode: 'apply' | 'preview' | null;
   isAnimating: boolean;
   solveError: string | null;
   setStickerColor: (face: CubeFace, index: number, color: CubeColor) => void;
@@ -22,6 +23,7 @@ type CubeAppState = {
   setSelectedColor: (color: CubeColor) => void;
   setSolution: (moves: Move[], error?: string | null) => void;
   requestNextStep: () => void;
+  requestCurrentStepPreview: () => void;
   completeActiveMove: () => void;
   resetCube: () => void;
 };
@@ -34,6 +36,7 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
   solutionMoves: [],
   currentStepIndex: 0,
   activeMove: null,
+  activeMoveMode: null,
   isAnimating: false,
   solveError: null,
 
@@ -47,6 +50,7 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
       solutionMoves: [],
       currentStepIndex: 0,
       activeMove: null,
+      activeMoveMode: null,
       isAnimating: false,
       solveError: null,
     });
@@ -61,6 +65,7 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
       solutionMoves: moves,
       currentStepIndex: 0,
       activeMove: null,
+      activeMoveMode: null,
       isAnimating: false,
       solveError: error,
       cubelets: cubeStateToCubelets(get().cubeState),
@@ -74,18 +79,42 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
 
     set({
       activeMove: solutionMoves[currentStepIndex],
+      activeMoveMode: 'apply',
+      isAnimating: true,
+    });
+  },
+
+  requestCurrentStepPreview: () => {
+    const { currentStepIndex, isAnimating, solutionMoves } = get();
+    if (isAnimating || currentStepIndex >= solutionMoves.length) {
+      return;
+    }
+
+    set({
+      activeMove: solutionMoves[currentStepIndex],
+      activeMoveMode: 'preview',
       isAnimating: true,
     });
   },
 
   completeActiveMove: () => {
-    const { activeMove, cubelets, currentStepIndex } = get();
+    const { activeMove, activeMoveMode, cubelets, currentStepIndex } = get();
     if (!activeMove) return;
+
+    if (activeMoveMode === 'preview') {
+      set({
+        activeMove: null,
+        activeMoveMode: null,
+        isAnimating: false,
+      });
+      return;
+    }
 
     set({
       cubelets: applyMoveToCubelets(cubelets, activeMove),
       currentStepIndex: currentStepIndex + 1,
       activeMove: null,
+      activeMoveMode: null,
       isAnimating: false,
     });
   },
@@ -100,6 +129,7 @@ export const useCubeStore = create<CubeAppState>((set, get) => ({
       solutionMoves: [],
       currentStepIndex: 0,
       activeMove: null,
+      activeMoveMode: null,
       isAnimating: false,
       solveError: null,
     });
